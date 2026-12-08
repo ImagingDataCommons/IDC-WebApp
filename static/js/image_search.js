@@ -268,7 +268,7 @@ require([
                         var ind = 0;
                     }
                 } catch(err){
-                    console.log('error processing data');
+                    console.error(err);
                     alert("There was an error processing the server data. Please alert the systems administrator")
                 } finally {
                     deferred.resolve([collFilt, data.origin_set.All.attributes.collection_id, data.stats, data.totals]);

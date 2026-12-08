@@ -29,14 +29,16 @@ import google.cloud.logging
 
 SECURE_LOCAL_PATH = os.environ.get('SECURE_LOCAL_PATH', '')
 
-if not exists(join(dirname(__file__), '../{}.env'.format(SECURE_LOCAL_PATH))):
-    print("[ERROR] Couldn't open .env file expected at {}!".format(
-        join(dirname(__file__), '../{}.env'.format(SECURE_LOCAL_PATH)))
-    )
+env_file=join(dirname(__file__), '../{}.env'.format(SECURE_LOCAL_PATH))
+
+if not exists(env_file):
+    print("[ERROR] Couldn't open .env file expected at {}!".format(env_file))
     print("[ERROR] Exiting settings.py load - check your Pycharm settings and secure_path.env file.")
     exit(1)
+else:
+    print(f"[STATUS] .env file found at {env_file}")
 
-dotenv.read_dotenv(join(dirname(__file__), '../{}.env'.format(SECURE_LOCAL_PATH)))
+dotenv.read_dotenv(env_file)
 
 WEBAPP_KEY = os.environ.get('WEBAPP_KEY', None)
 BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), os.pardir)) + os.sep
@@ -692,9 +694,9 @@ SOLR_PASSWORD       = os.environ.get('SOLR_PASSWORD', '')
 SOLR_CERT = None
 if os.environ.get('SOLR_CERT', None):
     SOLR_CERT = join(dirname(dirname(__file__)), "{}{}".format(SECURE_LOCAL_PATH, os.environ.get('SOLR_CERT', '')))
+    print("[STATUS] Using Solr SSL cert found at {SOLR_CERT}".format(SOLR_CERT=SOLR_CERT))
 DEFAULT_FETCH_COUNT = os.environ.get('DEFAULT_FETCH_COUNT', 10)
 MAX_PARTITION_CLAUSES = int(os.environ.get('MAX_PARTITION_CLAUSES', 50))
-
 
 # Explicitly check for known problems in descriptions and names provided by users
 DENYLIST_RE = r'(<script>|</script>|!\[\]|!!\[\]|\[\]\[\".*\"\]|<iframe>|</iframe>|UPDATEXML|CODE_POINTS_TO_STRING)'
@@ -727,6 +729,11 @@ if DEBUG and DEBUG_TOOLBAR and not IS_APP_ENGINE:
 # you can skip installing the middleware and use your own views.
 MIDDLEWARE.append('axes.middleware.AxesMiddleware',)
 
+##############################
+# UI Values
+##############################
+
+FILTER_LEVEL=os.environ.get('FILTER_LEVEL',"SeriesInstanceUID")
 OHIF_V2_PATH=os.environ.get('OHIF_V2_PATH','')
 OHIF_V3_PATH=os.environ.get('OHIF_V3_PATH','')
 VOLVIEW_PATH=os.environ.get('VOLVIEW_PATH','')

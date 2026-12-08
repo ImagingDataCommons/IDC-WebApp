@@ -623,7 +623,7 @@ define(['filterutils','jquery', 'tippy', 'base' ], function(filterutils, $,  tip
                 "displayStart": (pageCur - 1) * pageRows,
                 "autoWidth": false,
                 "dom": '<"dataTables_controls"ilp>rt<"bottom"><"clear">',
-                "order": [[1, "asc"]],
+                "order": [[1, "asc"], [2, "asc"], [3, "asc"], [4, "asc"]],
                 "createdRow": function (row, data, dataIndex) {
                     $(row).attr('id', 'series_' + data['SeriesInstanceUID'])
                     $(row).attr('data-studyid', data['StudyInstanceUID']);
@@ -633,8 +633,7 @@ define(['filterutils','jquery', 'tippy', 'base' ], function(filterutils, $,  tip
                         var collection_id = data['collection_id'][0];
                         var caseid = data['PatientID'];
                         var studyid = data['StudyInstanceUID'];
-                        //var seriesid = data['SeriesInstanceUID'];
-                        var numseries = data['cnt'];
+                        var seriesid = data['SeriesInstanceUID'];
                         if (!window.cartedits) {
                             let cartSel = new Object();
                             cartSel['filter'] = {};
@@ -679,8 +678,10 @@ define(['filterutils','jquery', 'tippy', 'base' ], function(filterutils, $,  tip
                         }
                     },
                     {
-                        "type": "text", "orderable": false, data: 'selcnt', render: function (data, type, row) {
-                            return data;
+                        "type": "text", "orderable": true, data: 'SeriesInstanceUID', render: function (data) {
+                            return pretty_print_id(data) +
+                                ' <a class="copy-this" role="button" content="' + data +
+                                '"  title="Copy Series ID to the clipboard"><i class="fa-solid fa-copy"></i></a>';
                         }
                     },
                     {
@@ -704,29 +705,9 @@ define(['filterutils','jquery', 'tippy', 'base' ], function(filterutils, $,  tip
                                 return '<a href="' + SLIM_VIEWER_PATH + row['StudyInstanceUID'] + '/series/' + data +
                                     '" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-eye"></i>'
                             } else {
-                                let v2_link = is_xc ? "" : OHIF_V2_PATH + data;
-                                let v3_link = `${OHIF_V3_PATH}=${data}`;
-                                let slicer_link = `${SLICER_RAD_PATH}=${data}`
-                                let v2_element = '<li title="Not available for this modality."><a class="disabled" href="'
-                                    + v2_link + '" target="_blank" rel="noopener noreferrer">OHIF v2</a></li>';
+                                let v3_link = `${OHIF_V3_PATH}=${row['StudyInstanceUID']}&initialSeriesInstanceUID=${data}`;
+                                let slicer_link = `${SLICER_RAD_PATH}=${row['StudyInstanceUID']}&SeriesInstanceUIDs=${data}`;
                                 let default_viewer = v3_link;
-                                let volView_element = '<li title="VolView is disabled for this Study."><a class="disabled">VolView ' +
-                                    '<i class="fa-solid fa-external-link external-link-icon" aria-hidden="true">' +
-                                    '</a></li>';
-                                let disable_multi = Array.isArray(row['aws_bucket']) && (row['aws_bucket'].length > 1);
-                                if(!is_xc) {
-                                    if(!disable_multi) {
-                                        let bucket = Array.isArray(row['aws_bucket']) ? row['aws_bucket'][0] : row['aws_bucket'];
-                                        let volView_link = VOLVIEW_PATH + "=[" + row['crdc_series_uuid'].map(function (i) {
-                                            return "s3://" + bucket + "/" + i;
-                                        }).join(",") + ']"';
-                                        volView_element = '<li><a class="external-link" href="" url="'+volView_link+'" ' +
-                                            'data-toggle="modal" data-target="#external-web-warning">VolView ' +
-                                            '<i class="fa-solid fa-external-link external-link-icon" aria-hidden="true">' +
-                                            '</a></li>';
-                                    }
-                                    v2_element = '<li><a href="'+v2_link+'" target="_blank" rel="noopener noreferrer">OHIF v2</a></li>';
-                                }
                                 return '<a href="' + default_viewer + '" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-eye"></i>' +
                                     '<div class="dropdown viewer-toggle">' +
                                     '<a class="dropdown-toggle btnGroupDropViewers" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true"><i class="fa-solid fa-caret-down"></i></a>' +
@@ -744,16 +725,18 @@ define(['filterutils','jquery', 'tippy', 'base' ], function(filterutils, $,  tip
                  "ajax": function (request, callback) {
                     let url = '/cart_data/';
                     url = encodeURI(url);
-                    var ndic = {'filtergrp_list': JSON.stringify(window.filtergrp_list), 'partitions': JSON.stringify(window.partitions)}
+                    var ndic = {
+                        'filtergrp_list': JSON.stringify(window.filtergrp_list),
+                        'partitions': JSON.stringify(window.partitions)}
                      try {
                          ndic['offset'] = parseInt(request.start);
                      }
                      catch (Exception){
-                        print(Exception);
+                        console.error(Exception);
                      }
 
                     ndic['length'] = request.length;
-                    ndic['limit'] = window.mxstudies;
+                    ndic['limit'] = window.mxseries;
                     ndic['mxseries'] = window.mxseries;
 
                     ndic['aggregate_level'] = 'StudyInstanceUID'
@@ -777,7 +760,7 @@ define(['filterutils','jquery', 'tippy', 'base' ], function(filterutils, $,  tip
                                  "recordsTotal": data['numFound'],
                                  "recordsFiltered": data['numFound']
                              });
-                             var txt =$('#cart-table_info').text().replace('entries','studies');
+                             var txt =$('#cart-table_info').text().replace('entries','series');
                              $('#cart-table_info').text(txt);
                         },
                         error: function () {

@@ -504,7 +504,7 @@ define(['cartutils','filterutils','tippy','jquery', 'base'], function(cartutils,
                 try {
                   ret = data['res'];
                 } catch(err){
-                    console.log('error processing data');
+                    console.error(err);
                     alert("There was an error processing the server data. Please alert the systems administrator")
                 } finally {
                     deferred.resolve(ret);
@@ -756,7 +756,7 @@ define(['cartutils','filterutils','tippy','jquery', 'base'], function(cartutils,
                                   });
                                 updatePromise.resolve();
                                } catch(err){
-                                    console.log('error processing data');
+                                    console.error(err);
                                     alert("There was an error processing the server data. Please alert the systems administrator")
                                    }
                                    updatePromise.reject();
@@ -1039,29 +1039,9 @@ define(['cartutils','filterutils','tippy','jquery', 'base'], function(cartutils,
                                 if (( Array.isArray(modality) && modality.includes('SM')) || (modality === 'SM')) {
                                     return '<a href="' + SLIM_VIEWER_PATH + data + '" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-eye"></i>'
                                  } else {
-                                    let v2_link = is_xc ? "" : OHIF_V2_PATH + data;
                                     let v3_link = `${OHIF_V3_PATH}=${data}`;
                                     let slicer_link = `${SLICER_RAD_PATH}=${data}`
-                                    let v2_element = '<li title="Not available for this modality."><a class="disabled" href="'
-                                        + v2_link + '" target="_blank" rel="noopener noreferrer">OHIF v2</a></li>';
                                     let default_viewer = v3_link;
-                                    let volView_element = '<li title="VolView is disabled for this Study."><a class="disabled">VolView ' +
-                                        '<i class="fa-solid fa-external-link external-link-icon" aria-hidden="true">' +
-                                        '</a></li>';
-                                    let disable_multi = Array.isArray(row['aws_bucket']) && (row['aws_bucket'].length > 1);
-                                    if(!is_xc) {
-                                        if(!disable_multi) {
-                                            let bucket = Array.isArray(row['aws_bucket']) ? row['aws_bucket'][0] : row['aws_bucket'];
-                                            let volView_link = VOLVIEW_PATH + "=[" + row['crdc_series_uuid'].map(function (i) {
-                                                return "s3://" + bucket + "/" + i;
-                                            }).join(",") + ']"';
-                                            volView_element = '<li><a class="external-link" href="" url="'+volView_link+'" ' +
-                                                'data-toggle="modal" data-target="#external-web-warning">VolView ' +
-                                                '<i class="fa-solid fa-external-link external-link-icon" aria-hidden="true">' +
-                                                '</a></li>';
-                                        }
-                                        v2_element = '<li><a href="'+v2_link+'" target="_blank" rel="noopener noreferrer">OHIF v2</a></li>';
-                                    }
                                     return '<a href="' + default_viewer + '" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-eye"></i>' +
                                         '<div class="dropdown viewer-toggle">' +
                                         '<a class="dropdown-toggle btnGroupDropViewers" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true"><i class="fa-solid fa-caret-down"></i></a>' +
@@ -1146,7 +1126,7 @@ define(['cartutils','filterutils','tippy','jquery', 'base'], function(cartutils,
                                         });
                                         updatePromise.resolve();
                                     } catch(err){
-                                      console.log('error processing data');
+                                      console.error(err);
                                       alert("There was an error processing the server data. Please alert the systems administrator");
                                       updatePromise.reject();
                                    }
@@ -1294,7 +1274,7 @@ define(['cartutils','filterutils','tippy','jquery', 'base'], function(cartutils,
                         $(row).removeClass('someInCart');
                     }
                     $(row).attr('series_in_filter','1');
-                     $(row).find('.shopping-cart').parent().on('click', function(event){
+                    $(row).find('.shopping-cart').parent().on('click', function(event){
                          if($(row).find('.shopping-cart-holder').hasClass('is-disabled')) {
                              event.stopPropagation();
                              return false;
@@ -1394,14 +1374,7 @@ define(['cartutils','filterutils','tippy','jquery', 'base'], function(cartutils,
                     "orderable": false,
                     data: 'SeriesInstanceUID',
                     render: function (data, type, row) {
-                        var coll_id="";
                         let modality = row['Modality'];
-                        let is_xc = (modality === "XC" || (Array.isArray(modality) && modality.includes("XC")));
-                        if (Array.isArray(row['collection_id'])){
-                            coll_id=row['collection_id'][0];
-                        } else {
-                            coll_id=row['collection_id'];
-                        }
                         if (row['access'].includes('Limited') ) {
                             return '<i class="fa-solid fa-circle-minus coll-explain"></i>';
                         } else if (  ( Array.isArray(row['Modality']) && row['Modality'].some(function(el){
@@ -1410,32 +1383,9 @@ define(['cartutils','filterutils','tippy','jquery', 'base'], function(cartutils,
                             return '<a href="' + SLIM_VIEWER_PATH + row['StudyInstanceUID'] + '/series/' + data +
                                 '" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-eye"></i>';
                         } else {
-                            let is_v2_vv_modality = true;
-                            let v2_vv_tooltip_add = "";
-                            if ( (Array.isArray(row['Modality']) && row['Modality'].some(function(el){
-                                return nonViewAbleModality.has(el);
-                            }) ) || nonViewAbleModality.has(row['Modality']) ) {
-                                is_v2_vv_modality = false;
-                                v2_vv_tooltip_add = " Open this image series at the study level."
-                            }
-                            let v2_link = (is_xc || !is_v2_vv_modality) ? "" : OHIF_V2_PATH + row['StudyInstanceUID'] + '?SeriesInstanceUID=' + data;
                             let v3_link = `${OHIF_V3_PATH}=${row['StudyInstanceUID']}&initialSeriesInstanceUID=${data}`;
                             let slicer_link = `${SLICER_RAD_PATH}=${row['StudyInstanceUID']}&SeriesInstanceUIDs=${data}`;
                             let default_viewer = v3_link;
-                            let volView_link = (is_xc || !is_v2_vv_modality) ? "" : VOLVIEW_PATH + "=[s3://" + row['aws_bucket'] + '/' + row['crdc_series_uuid']+']"';
-                            let v2_element = '<li title="Not available for this modality.'+v2_vv_tooltip_add+'"><a class="disabled" href="'
-                                + v2_link + '" target="_blank" rel="noopener noreferrer">OHIF v2</a></li>';
-                            let volView_element = '<li title="VolView is disabled for this series.'+v2_vv_tooltip_add+'"><a class="disabled">VolView ' +
-                                        '<i class="fa-solid fa-external-link external-link-icon" aria-hidden="true">' +
-                                        '</a></li>';
-                            if(!is_xc && is_v2_vv_modality) {
-                                v2_element = '<li><a href="' + v2_link + '" target="_blank" rel="noopener noreferrer">OHIF v2</a></li>';
-                                volView_element = '<li><a class="external-link" href="" url="' + volView_link + '" ' +
-                                    'data-toggle="modal" data-target="#external-web-warning">VolView ' +
-                                    '<i class="fa-solid fa-external-link external-link-icon" aria-hidden="true">' +
-                                    '</a></li>';
-                            }
-
                             return '<a href="' + default_viewer + '" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-eye"></i>' +
                                 '<div class="dropdown viewer-toggle">' +
                                 '<a class="dropdown-toggle btnGroupDropViewers" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true"><i class="fa-solid fa-caret-down"></i></a>' +
@@ -1466,8 +1416,7 @@ define(['cartutils','filterutils','tippy','jquery', 'base'], function(cartutils,
                     var reorderNeeded = ret[1];
 
                     if (ssCallNeeded) {
-                        var curFilterObj = new Object();
-
+                        let curFilterObj = JSON.parse(JSON.stringify(filterutils.parseFilterObj()));
                         curFilterObj.StudyInstanceUID = viewStudies;
                         if (seriesID.trim().length > 0) {
                                 curFilterObj.SeriesInstanceUID = [seriesID];
@@ -1522,9 +1471,9 @@ define(['cartutils','filterutils','tippy','jquery', 'base'], function(cartutils,
                                     updatePromise.resolve();
                                 }
                                 catch(err){
-                                  console.log('error processing data');
-                                   alert("There was an error processing the server data. Please alert the systems administrator");
-                                   updatePromise.reject();
+                                    console.error(err);
+                                    alert("There was an error processing the server data. Please alert the systems administrator");
+                                    updatePromise.reject();
                                 }
                             },
                             error: function () {
@@ -2060,11 +2009,7 @@ define(['cartutils','filterutils','tippy','jquery', 'base'], function(cartutils,
 
              var statsKeys = [incartkey, infilterkey, infiltercartkey]
              for (let j = 0; j < statsKeys.length; j++) {
-                 if (row.hasAttribute(curitem+"_"+statsKeys[i])) {
-                     itemChng[curitem][statsKeys[j]] = parseInt($(row).attr(curitem+"_"+statsKeys[j]));
-                 } else {
-                     itemChng[curitem][statsKeys[j]] = parseInt($(row).attr(curitem+"_"+statsKeys[j]));
-                 }
+                 itemChng[curitem][statsKeys[j]] = parseInt($(row).attr(curitem+"_"+statsKeys[j]));
              }
             if (addingToCart) {
                 itemChng[curitem]['added']=itemChng[curitem]['in_filter']-itemChng[curitem]['in_filter_and_cart'];
