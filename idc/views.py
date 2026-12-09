@@ -625,13 +625,11 @@ def cart_data(request):
                     filtergrp_list, partitions, limit, offset, length, mxseries, with_records=(not doi_or_size_only),
                     results_lvl=results_level, dois_only=dois_only, size_only=size_only
                 )
-                print(f"response in cart_data: {response}")
             elif aggregate_level == 'SeriesInstanceUID':
                 response = get_cart_data_serieslvl(
                     filtergrp_list, partitions, field_list if (not doi_or_size_only) else None, limit, offset,
                     with_records=(not doi_or_size_only), dois_only=dois_only, size_only=size_only
                 )
-        print(response)
         if dois_only:
             response = {'dois': response['dois']}
         if size_only:

@@ -681,12 +681,11 @@ define(['jquery', 'base'], function($, base) {
                 if (ret.length>1){
                     var cartStatsArr = ret[1]
                     for (i=0;i<cartStatsArr.length;i++){
-                        row = cartStatsArr[i];
-                        collection_id = row['collection_id']
+                        let row = cartStatsArr[i];
+                        let collection_id = row['collection_id'] || row['id'];
                         cartStats[collection_id] = row
                     }
-                }
-                else{
+                } else {
                     cartStats={}
                 }
                 //var numStudiesRet = totals.StudyInstanceUID;
