@@ -89,7 +89,8 @@ def landing_page(request):
         "Lymph Node": "Lymph Nodes",
         "Bone Marrow": "Blood",
         "prostate gland": "Prostate",
-        "lung": "Lung"
+        "lung": "Lung",
+        "anus": "Anus"
     }
 
     skip = [

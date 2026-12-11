@@ -465,10 +465,32 @@ def create_solr_params(schema_src, solr_src):
         field_types = '"add-field-type": { "name":"tokenizedText", "class":"solr.TextField", "analyzer" : { "tokenizer": { "name":"nGram" }}}, '
         copy_fields = ",".join(['{{"source":"{field}","dest":"{field}_tokenized"}}'.format(field=field) for field in TOKENIZED_FIELDS])
         add_copy_field = ', "add-copy-field": [{copy_fields}]'.format(copy_fields=copy_fields)
-    CORE_CREATE_STRING = "curl -u {solr_user}:{solr_pwd} -X POST '{solr_url}/solr/admin/collections?action=CREATE&name={solr_src}&collection.configName=test&numShards=1&replicationFactor=1'"
-    SCHEMA_STRING = "curl -u {solr_user}:{solr_pwd} -X POST -H 'Content-type:application/json' --data-binary '{schema}' {solr_url}/solr/{solr_src}/schema"
-    INDEX_STRING = "curl -u {solr_user}:{solr_pwd} -X POST '{solr_url}/solr/{solr_src}/update?commit=yes{params}' --data-binary @{file_name}.csv -H 'Content-type:application/csv'"
-    DELETE_STRING = "curl -u {solr_user}:{solr_pwd} -X POST -H 'Content-Type: application/json' {solr_url}/solr/{solr_src}/update?commit=true -d '{del_query}'"
+
+    # If a file is too large to be indexed in one call, we use tail and a for loop to sequentionally index it
+    # 15k lines is typically small enough for most size limits
+    # Note this is separate from Google possibly requiring the index to be split up in the export to CSV from BQ, which
+    # has a separate 1GB hard cap.
+    SPLIT_CMD = """
+Split command for larger indicies:
+tail -n +2 {solr_src}.csv | split -l 15000 - {solr_src}_split_
+for file in {solr_src}_split_*
+do
+    head -n 1 {solr_src}.csv > tmp_file
+    cat "$file" >> tmp_file
+    mv -f tmp_file "$file"
+    echo "Committing file {file_var} to core:"
+    {index_string}
+done        
+        """
+    # Because SearchStax uses SolrCLoud, we are working with collections as opposed to cores
+    COLLECTION_ADMIN_STRING = "curl -u {solr_user}:{solr_pwd} -X POST '{solr_url}/solr/admin/collections?action="
+    COLLECTION_CREATE_STRING = "{admin_string}CREATE&name={solr_src}&collection.configName=test&numShards=1&replicationFactor=1'"
+    COLLECTION_DELETE_STRING = "{admin_string}DELETE&name={solr_src}"
+    POST_STRING = "curl -u {solr_user}:{solr_pwd} -X POST -H 'Content-type:application/{content}'"
+    SCHEMA_STRING = "{post_string} --data-binary '{schema}' {solr_url}/solr/{solr_src}/schema"
+    INDEX_STRING = "{post_string} '{solr_url}/solr/{solr_src}/update?commit=yes{params}' --data-binary @{file_name}.csv"
+    DELETE_QUERY = "{post_string} {solr_url}/solr/{solr_src}/update?commit=true -d '{del_query}'"
+
     for field in schema:
         # has_ fields do not need to be in the schema, as they are single-value Strings which will parse and be added
         # automatically
@@ -494,62 +516,61 @@ def create_solr_params(schema_src, solr_src):
                 solr_index_strings.append("f.{}.split=true&f.{}.separator=|".format(field['name'],field['name']))
 
     with open("{}_solr_cmds.txt".format(solr_src.name), "w") as cmd_outfile:
+        
         schema_array = SCHEMA_BASE.format(
             field_types=field_types,
             add_copy_field=add_copy_field,
             fields=solr_schema
         )
         params = "&{}".format("&".join(solr_index_strings))
-        cmd_outfile.write(CORE_CREATE_STRING.format(
-            solr_src=solr_src.name,
+        post_string = POST_STRING.format(
+            solr_user=settings.SOLR_LOGIN,
+            solr_pwd="{solr_pwd}",
+            content="{content}"
+        )
+        index_string = INDEX_STRING.format(
+                post_string=post_string.format(content="csv",solr_pwd="${SOLR_PWD}"),
+                solr_src=solr_src.name,
+                params=params,
+                file_name=solr_src.name,
+                solr_url=SOLR_URL
+            )
+        admin_string = COLLECTION_ADMIN_STRING.format(
             solr_user=settings.SOLR_LOGIN,
             solr_pwd="${SOLR_PWD}",
             solr_url=SOLR_URL
+        )
+        
+        cmd_outfile.write(COLLECTION_CREATE_STRING.format(
+            solr_src=solr_src.name,
+            admin_string=admin_string
         ))
         cmd_outfile.write("\n\n")
         cmd_outfile.write(SCHEMA_STRING.format(
-            solr_user=settings.SOLR_LOGIN,
-            solr_pwd="${SOLR_PWD}",
+            post_string=post_string.format(content="json",solr_pwd="${SOLR_PWD}"),
             solr_src=solr_src.name,
             schema=schema_array,
             solr_url=SOLR_URL
         ))
         cmd_outfile.write("\n\n")
-        cmd_outfile.write(INDEX_STRING.format(
-            solr_user=settings.SOLR_LOGIN,
-            solr_pwd="${SOLR_PWD}",
-            solr_src=solr_src.name,
-            params=params,
-            file_name=solr_src.name,
-            solr_url=SOLR_URL
-        ))
+        cmd_outfile.write(index_string)
         cmd_outfile.write("\n\n")
-        cmd_outfile.write(DELETE_STRING.format(
-            solr_user=settings.SOLR_LOGIN,
-            solr_pwd="${SOLR_PWD}",
+        cmd_outfile.write(DELETE_QUERY.format(
+            post_string=post_string.format(content="json",solr_pwd="${SOLR_PWD}"),
             solr_src=solr_src.name,
             solr_url=SOLR_URL,
             del_query='{ "delete":{"query":"*:*"} }'
         ))
         cmd_outfile.write("\n\n")
-        cmd_outfile.write("""
-Split command for larger indicies:
-tail -n +2 {solr_src}.csv | split -l 15000 - {solr_src}_split_
-for file in {solr_src}_split_*
-do
-    head -n 1 {solr_src}.csv > tmp_file
-    cat "$file" >> tmp_file
-    mv -f tmp_file "$file"
-    echo "Committing file {file_var} to core:"
-    curl -u {solr_user}:{solr_pwd} -X POST '{solr_url}/solr/{solr_src}/update?commit=yes{params}' --data-binary @"$file" -H 'Content-type:application/csv'
-done        
-        """.format(
-            solr_user=settings.SOLR_LOGIN,
-            solr_pwd="${SOLR_PWD}",
-            solr_src=solr_src.name,
-            params=params,
-            solr_url=SOLR_URL,
-            file_var="${file}"
+        cmd_outfile.write(COLLECTION_DELETE_STRING.format(
+            admin_string=admin_string,
+            solr_src=solr_src.name
+        ))
+        cmd_outfile.write("\n\n")
+        cmd_outfile.write(SPLIT_CMD.format(
+            index_string=index_string,
+            file_var="${file}",
+            solr_src=solr_src.name
         ))
 
     cmd_outfile.close()
