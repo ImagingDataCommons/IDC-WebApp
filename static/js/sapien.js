@@ -1,6 +1,6 @@
 /**
  *
- * Copyright 2020, Institute for Systems Biology
+ * Copyright 2026, Institute for Systems Biology
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -43,6 +43,7 @@ require([
 
     let colorCodes = {
       'Adrenal Gland': 'rgb(190, 48, 44)',
+      Anus: 'rgb(37 110 97)',
       'Bile Duct': 'rgb(213, 141, 0)',
       Bladder: 'rgb(105, 161, 236)',
       Blood: 'rgb(246, 40, 12)',
@@ -85,6 +86,7 @@ require([
         "Testis": ["Testicles"],
         "Head-and-Neck": ["Head", "Head-Neck"],
         "Lymph-Nodes": ["Lymph Node", "Lymph Nodes"],
+        "Anus": ["anus"]
     };
 
     let data = case_counts.sort(function(a,b){
