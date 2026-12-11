@@ -86,6 +86,7 @@ require([
         "Testis": ["Testicles"],
         "Head-and-Neck": ["Head", "Head-Neck"],
         "Lymph-Nodes": ["Lymph Node", "Lymph Nodes"],
+        "Anus": ["anus"]
     };
 
     let data = case_counts.sort(function(a,b){
