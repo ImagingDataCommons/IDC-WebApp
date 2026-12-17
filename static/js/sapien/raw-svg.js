@@ -206,6 +206,29 @@ define(['jquery'], function($) {
                             </g>
                         </g>
                     </g>
+                    <!-- Anus -->
+                    <g>
+                        <g opacity="0.25">
+                            <g>
+                                <clipPath id="_clip_anus">
+                                    <rect x="349.991" y="583.134" width="15.139" height="12.131"/>
+                                </clipPath>
+                                <g clip-path="url(#_clip_anus)">
+                                    <path d="M359.915,594.765L355.205,594.765C352.601,594.765 350.49,592.654 350.49,590.05L350.49,588.349C350.49,585.745 352.601,583.634 355.205,583.634L359.915,583.634C362.519,583.634 364.63,585.745 364.63,588.349L364.63,590.05C364.63,592.654 362.519,594.765 359.915,594.765Z" style="fill:rgb(37 110 97);fill-rule:nonzero;stroke-width:1px;stroke:black;"></path>
+                                    <g>
+                                        <clipPath id="_clip_anus">
+                                            <rect x="349.991" y="583.134" width="15.139" height="12.131"/>
+                                        </clipPath>
+                                        <g clip-path="url(#_clip_anus)">
+                                            <g transform="matrix(1,-0,-0,1,257.22,125.825)">
+                                                <use xlink:href="#_Image40" x="92.771" y="437.309" width="15.139px" height="12.131px"/>
+                                            </g>
+                                        </g>
+                                    </g>
+                                </g>
+                            </g>
+                        </g>
+                    </g>
                     <!-- Bladder -->
                     <g>
                         <g opacity="0.25">
@@ -818,6 +841,17 @@ define(['jquery'], function($) {
               <image id="_cervix" width="31px" height="28px" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB8AAAAcCAYAAACZOmSXAAAACXBIWXMAAA7EAAAOxAGVKw4bAAABnUlEQVRIie2WwWrCQBRFT4uIdCFFXIjgRoqrbtwWP6J/4zf0b/oR4qKb7KW4qCAuRERKKCHELuYOTmtGJ4ZqF14ImUDeO/fNTF4GrrqAbk4N3DK83SV5yf4MLpCFuWNXmS6ALMTQQbgDreqq6V5xTFhoCiTAl+7JMRNeuMAV4A64BxpAU2NrwspC18ASWGkcA6nPQC7cAdeBFtAFesAD0HYMWFnwHHgHJsAUWAAbn4GKp/BbVdwCHoEnYAD0Pe+7ioARMNZzCnyy2w9+uKquYqrrCvwMdALAyGBT41jgZMtwb/3zdq2FNzFTPSgAtuoorqc81TxWHhzMejYwaxwy1XnqK77Bz/1xEG4rr2M2Vxm1lSe4crvTawoso7ry2L5wFH42+dpkivl2NyXzb5QnJedT88ETBc5LwufKk4TCwbhdYbpVdCI4UvxK+fZ0qPIlpk2OgFlB8ExxE+UJq1xdKMH06immTb4SPgOR3h8rfg0kRXp7hmmNCz3HwAfwRvEfS0xO1fAff6m/DJz/MOExAec6RgUYUpLTDpBXXUTfxoGY/FDZsxUAAAAASUVORK5CYII="/>
           </defs>
       </svg>
+      <svg id="Anus" viewBox="0 0 31 28" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" style="fill-rule:evenodd;clip-rule:evenodd;stroke-miterlimit:10;">
+          <g transform="matrix(0.5,0,0,0.5,3.3629,3.7191)">
+              <g transform="matrix(2,-0,-0,2,-6.72579,-7.43819)">
+                  <use xlink:href="#_anus" x="0" y="0" width="30.847px" height="27.838px"/>
+              </g>
+              <path d="M28.831,31.53L19.411,31.53C14.203,31.53 9.981,27.308 9.981,22.1L9.981,18.698C9.981,13.49 14.203,9.268 19.411,9.268L28.831,9.268C34.039,9.268 38.261,13.49 38.261,18.698L38.261,22.1C38.261,27.308 34.039,31.53 28.831,31.53Z" style="fill:rgb(37 110 97);stroke-width:2px;stroke:white;"/>
+          </g>
+          <defs>
+              <image id="_anus" width="31px" height="28px" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAB8AAAAcCAYAAACZOmSXAAAD6ElEQVR4nO2WTW8TVxSG3/fcGduxHURDieJWQoAqUJ1NKRLr/gC2WVTdw88Y+5900w3Z9gfAtmqXmA8VRLMx+SBJQxJ74rnn7SJ24sQDpGs40mi+zj3Pec+cufcCX+xzM17YJ8u4srzMjadPud/vs9lqadb1MZ7gJ0e3O3lX4nMxOLMs42PAXu3tpVYd1urDWBtZSFTEmXFMjpR6pUhrYbi1HfNbrdbRE8DV6YhkaRIfhGdZZr9tb6eV5LAxjPEKR7iqoK9Em4NETAec3HsxJG1H8s25SmXrqKgf3Hn7tlhdXfWyKpTCJ+DIw8sYxWse/DuH3YBjCVRDoJ0E4DioKEgDkhuBeA3TCyCsBdV3f1lYGHW7XT/PScqq8RiwxHeb0cO1gv6ju/1A+a0ALUmoU6dJixBABQEgchc3C+NLc1wyi0h8t/i9n++NlZ9RPwuX8PLhw8pcLSxE99si71hR3EuIGzQ2CQYRnApEACIFAQ73bz3aZTdAwN5RCLv7lcahpII8W2g7z846HaZhv1q4Ft14k9G/D4abIdhloyUkGUiE4/P42mg0BlpIEpsP9Ot03HbxZiFcDb5d7XQ6M594Bt7r9UimVUUuyH3J5N8Ecp4goLImOS7CpKYUYWSDwKKAJRW4YkqqvV7v0/CNdpuJmAKxLrBJskHSNOGAOJvC6WecPDWakajT2ZSpEcR0o92egZc1HCLNjAjunkIKAKcQmtILcIzkdCLHNyYiDbTEaTMiS5WfIKRxVPok7kTzRMJZKaf9p5P8RHcXMChllMJDzd2JSLIA6CDAj82FwJnKTPlGEJFJKJ3hZuCLvZ5SrxQUBy4NAOSUZGR5s41LQfLkkOSCBiQPApSnXikWl5dnEpiBt9ttGWMu+A6N6xHa9OhDQcfyea7ZJm0+Di0C0XXo4qaEDbq2jTHH6uqnlQPAzqUwTNJk3YhXhYXnR461GOOh5JoAND5PN4LLvYjxfSGsyfjCoL8VbD2xPH/06NGnp9dut6u7Dx6M3jeTd7nH58HYLJIAd//XCl01xhqISRNOlyKKGri4BeNLA/808Fmlkm6l73F0fnYrhQPQ/VYr/oo3+9jEG4Ey4x7EfyKxFKEGBI7/Pp78hYIDPAgBb+F6HYKeu3Mtn8/3f56/Hv+66KoGgCsrK/ZHu57ObXkjB64UShZBLsBUk9NAnY51gJLTeJDQdyTfrALvBl/bwb3e4eh/LaknlmV2t98PaCFd34s1U6gmjtSLggCgdLypGAKhWvWKYWSM+dylMEQfo/utVixbSi8GH/tkWcZer8eNdpv7/f4HxzRbLS32emq32+oeb6U+uo36Yp+f/QcUYwOW2c/3VwAAAABJRU5ErkJggg=="/>
+          </defs>
+      </svg>      
       <svg id="Ovary" viewBox="0 0 14 14" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:1.41421;">
           <g transform="matrix(0.5,0,0,0.5,-0.573763,-0.115344)">
               <g transform="matrix(0.593008,0,0,0.593008,6.01479,5.48356)">

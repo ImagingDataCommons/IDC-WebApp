@@ -27,47 +27,8 @@ class CartAlreadyExists(Exception):
 
 manifest_src = "https://www.cancerimagingarchive.net/wp-content/uploads/"
 manifest_list = [
-    "CBIS-DDSM-All-doiJNLP-zzWs5zfZ.tcia",
-	"doiJNLP-ISPY1-full-09-26-2016.tcia",
-	"doiJNLP-J4OtCtbF.tcia",
-	"doiJNLP-Pz8ET39p.tcia",
-	"doiJNLP-TCGA-LIHC-01-30-2017.tcia",
-	"doiJNLP-TCGA-LUAD-01-30-2017.tcia",
-	"doiJNLP-TCGA-LUSC-01-30-2017.tcia",
-	"EAY131-DA-RAD_v01_20260216.tcia",
-	"High-Resolution-Prostate-Segmentations-for-the-ProstateX-Challenge-NBIA-manifest_20200917.tcia",
-	"ISPY1-Tumor-SEG-Radiomics.tcia",
-	"LDCT-and-Projection-data_v07_20260520_Liver.tcia",
-	"manifest-20230519_CC3-NC.tcia",
-	"ProstateX-Zone-Segmentations-manifest_20201125.tcia",
-	"Standardization-in-Quantitative-Imaging-DICOM-CTs-3-Subjects-DRO-Toolkit-10-Subjects-QIN.tcia",
-	"Standardization-in-Quatitative-Imaging-DICOM-Segs-3-Subjects-DRO-Toolkit-10-Subjects-QIN.tcia",
-	"TCGA-BLCA-August-30-2019-NBIA-manifest.tcia",
-	"TCIA_BREAST-DIAGNOSIS_06-22-2015.tcia",
-	"TCIA_TCGA-BRCA_09-16-2015.tcia",
-	"TCIA_TCGA-CESC_09-16-2015.tcia",
-	"TCIA_TCGA-COAD_09-16-2015.tcia",
-	"TCIA_TCGA-ESCA-09-16-2015.tcia",
-	"TCIA_TCGA-KIRC_09-16-2015.tcia",
-	"TCIA_TCGA-OV_09-16-2015.tcia",
-	"TCIA_TCGA-READ_09-16-2015.tcia",
-	"TCIA_TCGA-SARC_09-16-2015.tcia",
-	"TCIA_TCGA-STAD_09-16-2015.tcia",
-	"TCIA_TCGA-UCEC-2018-10-24.tcia",
-	"TCIA-CPTAC-CCRCC_v11_20230818.tcia",
-    "CMB-AML_v09_20260702.tcia",
-    "CMB-BRCA_v06_20260702.tcia",
-    "CMB-CRC_v11_20260702.tcia",
-    "CMB-GEC_v09_20260702.tcia",
-    "CMB-LCA_v12_20260702.tcia",
-    "CMB-MEL_v12_20260702.tcia",
-    "CMB-MML_v11_20260702.tcia",
-    "CMB-OV_v04_20260702.tcia",
-    "CMB-PCA_v12_20260702.tcia",
-    "EA1141_v02_20260519.tcia",
-    "MRI-DIR-06-30-2018-doiJNLP-1UmgA3nc.tcia",
-    "QIN-SARCOMA_2014-09-04.tcia",
-    "Vestibular-Schwannoma-MC-RC_v2_20260604.tcia"
+    "LIDC-annot-NLST501_CorrectedCT.tcia",
+    "LIDC-annot-NLST501_Seg.tcia"
 ]
 
 PART_TEMPLATE = {
@@ -110,16 +71,13 @@ CART_TEMPLATE = {
 }
 
 # Change this IP for a simple way to differentiate blocks of additions
-SOURCE_IP="10.0.0.3"
-BATCH="second"
-
-# -> Call Solr for stat block
-# -> make cart def
+SOURCE_IP="10.0.0.4"
+BATCH="third"
 
 carts = []
 
 try:
-    with open(f"found_counts.csv", "w") as t:
+    with open(f"found_counts_{BATCH}_batch.csv", "w") as t:
         t.write("Manifest Name,TCIA manifest count,IDC v25 Series count\n")
         for manifest in manifest_list:
             try:
