@@ -75,6 +75,35 @@ define(['filterutils','jquery', 'tippy', 'base' ], function(filterutils, $,  tip
     var seriesTblLimit = 0;
     var seriesTblStrt = 0;
 
+    // NiiVue shows 3D volumes (with SEG overlays) and slides; other modalities get a disabled entry.
+    const niiVueModalities = new Set(["CT", "MR", "PT", "NM", "SEG", "SM"]);
+    // Menu item opening `params` (StudyInstanceUIDs value and optional &SeriesInstanceUIDs) in NiiVue; '' when not configured.
+    const niivueItem = function(modality, params) {
+        if (!NIIVUE_PATH) {
+            return '';
+        }
+        let modalities = Array.isArray(modality) ? modality : [modality];
+        if (!modalities.some(function(m) { return niiVueModalities.has(m); })) {
+            return '<li title="NiiVue shows CT, MR, PET, SPECT, segmentation and slide images; not available for this modality."><a class="disabled">NiiVue</a></li>';
+        }
+        return '<li><a href="' + NIIVUE_PATH + '=' + params + '" target="_blank" rel="noopener noreferrer nofollow">NiiVue</a></li>';
+    };
+
+    // Slides: Slim stays the eye-icon default and first entry, NiiVue second.
+    const slimMenu = function(slim_link, modality, params) {
+        let niivue_element = niivueItem(modality, params);
+        if (!niivue_element) {
+            return '<a href="' + slim_link + '" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-eye"></i>';
+        }
+        return '<a href="' + slim_link + '" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-eye"></i>' +
+            '<div class="dropdown viewer-toggle">' +
+            '<a class="dropdown-toggle btnGroupDropViewers" data-toggle="dropdown" aria-haspopup="true" aria-expanded="true"><i class="fa-solid fa-caret-down"></i></a>' +
+            '<ul class="dropdown-menu viewer-menu">' +
+            '<li><a href="' + slim_link + '" target="_blank" rel="noopener noreferrer nofollow">Slim</a></li>' +
+            niivue_element +
+            '</ul></div>';
+    };
+
     const getCartData = function(offset, limit, aggregate_level, results_level){
         let url = '/cart_data/';
         url = encodeURI(url);
@@ -701,8 +730,7 @@ define(['filterutils','jquery', 'tippy', 'base' ], function(filterutils, $,  tip
                                     return slimViewAbleModality.has(el)
                                 })) || (slimViewAbleModality.has(row['Modality']))) {
 
-                                return '<a href="' + SLIM_VIEWER_PATH + row['StudyInstanceUID'] + '/series/' + data +
-                                    '" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-eye"></i>'
+                                return slimMenu(SLIM_VIEWER_PATH + row['StudyInstanceUID'] + '/series/' + data, modality, data);
                             } else {
                                 let v2_link = is_xc ? "" : OHIF_V2_PATH + data;
                                 let v3_link = `${OHIF_V3_PATH}=${data}`;
@@ -733,6 +761,7 @@ define(['filterutils','jquery', 'tippy', 'base' ], function(filterutils, $,  tip
                                     '<ul class="dropdown-menu viewer-menu">' +
                                     '<li><a href="'+v3_link+'" target="_blank" rel="noopener noreferrer">OHIF v3</a></li>' +
                                     '<li><a href="'+slicer_link+'" target="_blank" rel="noopener noreferrer">SlicerRAD</a></li>' +
+                                    niivueItem(modality, data) +
                                     '</ul>' +
                                     '</div>';
                             }
@@ -808,6 +837,8 @@ define(['filterutils','jquery', 'tippy', 'base' ], function(filterutils, $,  tip
         getCartData: getCartData,
         updateCartTable: updateCartTable,
         updateCartCounts: updateCartCounts,
+        niivueItem: niivueItem,
+        slimMenu: slimMenu,
         load_shared_cart: load_shared_cart
     };
 });

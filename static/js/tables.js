@@ -1037,7 +1037,7 @@ define(['cartutils','filterutils','tippy','jquery', 'base'], function(cartutils,
                                 let is_xc = (modality === "XC" || (Array.isArray(modality) && modality.includes("XC")));
 
                                 if (( Array.isArray(modality) && modality.includes('SM')) || (modality === 'SM')) {
-                                    return '<a href="' + SLIM_VIEWER_PATH + data + '" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-eye"></i>'
+                                    return cartutils.slimMenu(SLIM_VIEWER_PATH + data, modality, data);
                                  } else {
                                     let v2_link = is_xc ? "" : OHIF_V2_PATH + data;
                                     let v3_link = `${OHIF_V3_PATH}=${data}`;
@@ -1068,6 +1068,7 @@ define(['cartutils','filterutils','tippy','jquery', 'base'], function(cartutils,
                                         '<ul class="dropdown-menu viewer-menu">' +
                                         '<li><a href="'+v3_link+'" target="_blank" rel="noopener noreferrer nofollow">OHIF v3</a></li>' +
                                         '<li><a href="'+slicer_link+'" target="_blank" rel="noopener noreferrer nofollow">SlicerRAD</a></li>' +
+                                        cartutils.niivueItem(modality, data) +
                                         '</ul>' +
                                         '</div>';
                                 }
@@ -1407,8 +1408,8 @@ define(['cartutils','filterutils','tippy','jquery', 'base'], function(cartutils,
                         } else if (  ( Array.isArray(row['Modality']) && row['Modality'].some(function(el){
                             return slimViewAbleModality.has(el)}
                         ) ) || (slimViewAbleModality.has(row['Modality'])) || $(`tr[data-studyid="${row['StudyInstanceUID']}"]`).find('td.open-viewer').attr("data-viewer-type") === 'SLIM') {
-                            return '<a href="' + SLIM_VIEWER_PATH + row['StudyInstanceUID'] + '/series/' + data +
-                                '" target="_blank" rel="noopener noreferrer"><i class="fa-solid fa-eye"></i>';
+                            return cartutils.slimMenu(SLIM_VIEWER_PATH + row['StudyInstanceUID'] + '/series/' + data, row['Modality'],
+                                row['StudyInstanceUID'] + '&SeriesInstanceUIDs=' + data);
                         } else {
                             let is_v2_vv_modality = true;
                             let v2_vv_tooltip_add = "";
@@ -1442,6 +1443,7 @@ define(['cartutils','filterutils','tippy','jquery', 'base'], function(cartutils,
                                 '<ul class="dropdown-menu viewer-menu">' +
                                 '<li><a href="'+v3_link+'" target="_blank" rel="noopener noreferrer nofollow">OHIF v3</a></li>' +
                                 '<li><a href="'+slicer_link+'" target="_blank" rel="noopener noreferrer nofollow">SlicerRAD</a></li>' +
+                                cartutils.niivueItem(row['Modality'], row['StudyInstanceUID'] + '&SeriesInstanceUIDs=' + data) +
                                 '</ul></div>';
                         }
                     }
